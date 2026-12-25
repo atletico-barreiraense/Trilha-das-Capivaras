@@ -1,0 +1,11 @@
+{
+  "name": "trilha-das-capivaras",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quebra-cabeça 3D de levar frutas para a canoa certa e pintar desenhos",
+  "scripts": {
+    "test": "node --test testes/*.test.js",
+    "start": "python3 -m http.server 8000",
+    "fases": "node ferramentas/gerar-fases.js"
+  }
+}

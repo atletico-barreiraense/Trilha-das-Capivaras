@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Trilha das Capivaras</title>
+<meta name="description" content="Mande as capivaras levarem cada fruta para a canoa certa e pinte 70 desenhos. Quebra-cabeça 3D grátis, com um desafio novo por dia.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ff9a5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capivaras">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Trilha das Capivaras">
+<meta property="og:description" content="Leve cada fruta para a canoa certa e pinte 70 desenhos. Grátis, direto no navegador.">
+<meta property="og:url" content="https://atletico-barreiraense.github.io/Trilha-das-Capivaras/">
+<meta property="og:image" content="https://atletico-barreiraense.github.io/Trilha-das-Capivaras/icones/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="preload" href="fonts/titan-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+</head><body>
+<div id="load"><b>Trilha das Capivaras</b><span>Chamando as capivaras...</span></div><div id="safe"></div>
+<canvas id="g" aria-label="Tabuleiro do jogo"></canvas>
+<section id="home" class="wrap" hidden><div class="bar2"><button id="eye"></button><span class="duo"><button class="sq" id="snd" aria-label="Som"></button><button class="sq" id="gear" aria-label="Opções"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#3b1f1a" stroke-width="3" stroke-linecap="round"><path d="M3 7h9M20 7h3M3 19h3M14 19h9"/><circle cx="16" cy="7" r="3.500"/><circle cx="10" cy="19" r="3.500"/></svg></button></span></div><h1>Trilha das Capivaras</h1><i></i><button class="go" id="play"></button><div class="row"><button id="daily" style="background:var(--sun)">Desafio do dia<small id="dinfo"></small></button><button id="album">Álbum<small id="ainfo"></small></button></div></section>
+<section id="play-ui" class="wrap" hidden>
+  <div id="top"><button class="sq" id="exit" aria-label="Voltar ao início"><svg width="22" height="22" fill="none" stroke="#3b1f1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 11l8 8"/></svg></button><div id="bar"><div><span class="t" id="ttl"></span><span id="left"></span></div><div id="next3" aria-label="Próximas canoas"></div></div><button class="sq" id="snd2" aria-label="Som"></button></div>
+  <button class="sq" id="eye2"></button><div id="more"></div>
+  <div id="tools"><button id="undo"></button><button id="hint" style="background:var(--sun)"></button><button id="redo">Recomeçar</button></div>
+</section>
+<section id="win" class="over" hidden><h2 id="wt"></h2><i></i><div class="stars" id="ws"></div><p id="wp"></p><button class="go" id="next"></button><div class="row"><button id="wshare" style="background:var(--sun)">Compartilhar</button></div><div class="row"><button id="walbum">Álbum</button><button id="wre">Jogar de novo</button></div></section>
+<section id="lose" class="over" hidden><h2>Cais lotado!</h2><p id="lp"></p><button class="go" id="lundo">Voltar uma jogada</button><div class="row"><button id="lre">Recomeçar</button><button id="lhome">Início</button></div><div class="row" id="lskip" hidden><button>Pular esta fase</button></div></section>
+<section id="book" class="over" hidden><header><h2>Álbum</h2><button id="bback">Voltar</button></header><p id="bp"></p><div id="grid"></div></section>
+<section id="opt" class="over sheet" hidden><header><h2>Opções</h2><button id="oback">Voltar</button></header><div id="sw"></div><button id="how">Como jogar</button><button id="invite" style="background:var(--sun)">Chamar amigos</button><button id="inst" hidden>Instalar no aparelho</button><button id="wipe" class="quiet">Apagar meu progresso</button></section>
+<section id="help" class="over sheet" hidden><header><h2>Como jogar</h2><button id="hback">Voltar</button></header><div id="hlist"></div></section>
+<section id="news" class="over" role="dialog" aria-modal="true" aria-label="Novidade" hidden><h2>Novidade!</h2><div id="ncard" class="card"></div><button class="go" id="nok">Entendi</button></section>
+<div id="toast" role="status"><span></span></div>
+<div id="nogl" hidden>Não consegui abrir o 3D neste navegador. Atualize a página ou tente outro navegador.</div>
+<script src="lib/three.min.js"></script>
+<script src="js/regras.js"></script>
+<script src="js/gerador.js"></script>
+<script src="js/quadros.js"></script>
+<script src="js/fases.js"></script>
+<script src="js/capitulos.js"></script>
+<script src="js/desenho2d.js"></script>
+<script src="js/modelos.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/som.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/telas.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/animacao.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/inicio.js"></script>
+</body></html>
