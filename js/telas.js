@@ -1,7 +1,7 @@
 /* ---------- telas ---------- */
 function show(m) {
   mode = m;
-  for (const i of ['home', 'win', 'lose', 'book', 'opt', 'help']) $(i).hidden = i !== m;
+  for (const i of ['home', 'win', 'lose', 'book', 'opt', 'help', 'ios']) $(i).hidden = i !== m;
   $('play-ui').hidden = !['play', 'lose'].includes(m);
   $('play-ui').inert = m !== 'play'; // atrás de outra tela, nada recebe foco
   $('toast').classList.remove('on');
@@ -17,6 +17,7 @@ function show(m) {
           ? `${k} ${k > 1 ? 'dias seguidos' : 'dia'}`
           : 'Um por dia';
     $('ainfo').textContent = `${painted()} de ${ARTS.length}`;
+    offerInstall();
   }
   icons();
 }

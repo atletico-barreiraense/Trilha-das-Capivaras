@@ -431,6 +431,22 @@ svg {
 #grid .now {
   background: var(--sun);
 }
+#home .quiet {
+  margin-top: 12px;
+}
+.steps {
+  margin: 0 0 16px;
+  padding: 18px 18px 18px 40px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.steps li + li {
+  margin-top: 12px;
+}
+.steps svg {
+  display: inline;
+  vertical-align: -4px;
+}
 .sheet > button,
 #sw {
   margin-top: 12px;
@@ -607,6 +623,9 @@ svg {
   }
   #home .row {
     grid-row: 4;
+  }
+  #home .quiet {
+    display: none;
   }
   #win {
     align-items: flex-end;

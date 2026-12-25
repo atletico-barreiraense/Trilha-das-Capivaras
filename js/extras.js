@@ -175,7 +175,7 @@ function options() {
   $('sw').innerHTML = SWITCHES.map(
     ([k, t, inv]) => `<button role="switch" data-k="${k}" aria-checked="${inv ? !save[k] : !!save[k]}">${t}<i></i></button>`,
   ).join('');
-  $('inst').hidden = !installer && !(iOS && !standalone);
+  offerInstall();
   $('wipe').textContent = 'Apagar meu progresso';
   $('wipe').dataset.sure = '';
   show('opt');
@@ -224,19 +224,28 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   installer = e;
-  $('inst').hidden = false;
+  offerInstall();
 });
 addEventListener('appinstalled', () => {
   installer = null;
-  $('inst').hidden = true;
+  offerInstall();
 });
-$('inst').onclick = () => {
+// O Android tem um pedido pronto do navegador; no iPhone só dá para ensinar o caminho
+function offerInstall() {
+  for (const i of ['inst', 'get']) {
+    $(i).hidden = standalone || !(installer || iOS);
+    $(i).textContent = iOS ? 'Baixar no iPhone' : 'Baixar no celular';
+  }
+}
+$('inst').onclick = $('get').onclick = () => {
+  sfx('tap');
   if (installer) {
     installer.prompt();
     installer = null;
-    $('inst').hidden = true;
-  } else toast('No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".', 5200);
+    offerInstall();
+  } else show('ios');
 };
+$('iback').onclick = () => show('home');
 
 /* ---------- compartilhar ---------- */
 let photo = null; // imagem pronta antes do toque: o iPhone só compartilha logo depois dele
