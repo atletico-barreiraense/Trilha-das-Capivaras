@@ -660,6 +660,11 @@ function buildModels() {
   ]);
   M3.belt = part(tor(0.62, 0.07, 6, 24), '#ffffff', [0, 0.92, 0.02], [0.12, 0, 0], [0.98, 0.86, 1]);
   M3.ropeMat = ROPE.map(c => std(c));
+  // Cancela
+  M3.post = merge([part(cyl(0.1, 0.13, 1.15, 8), '#7f4a27', [0, 0.55, 0]), part(sph(0.17), '#ffd23f', [0, 1.18, 0])]);
+  M3.bar = merge(
+    [0, 1, 2, 3, 4].map(k => part(cyl(0.1, 0.1, 0.33, 8), k % 2 ? '#ffffff' : '#e93d74', [0.16 + k * 0.33, 0, 0], [0, 0, Math.PI / 2])),
+  );
   M3.plank = [std('#b9763f'), std('#c98a4e'), std('#7f4a27')];
   M3.tree = [
     treeGeo(['#6f9a35', '#86b244', '#5f8a30'], 5),

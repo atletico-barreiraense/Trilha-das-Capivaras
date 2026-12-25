@@ -5,18 +5,24 @@ const $ = i => document.getElementById(i),
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches,
   KEY = 'trilha-capivaras-1',
   NC = SIDE * SIDE,
-  UNDOS = 3,
-  HINTS = 2;
-const VER = 1, // muda quando as fases mudam: uma partida pela metade de outra versão é descartada
+  { UNDOS, HINTS } = Progress,
   HARD = [45, 23, 36, 33, 28, 34, 59]; // receita do desafio em cada dia da semana, de domingo a sábado
-const save = { stars: {}, skip: {}, fails: {}, seen: {}, mute: false, music: true, vib: true, cur: null, day: null, ghost: true };
-try {
-  Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}'));
-} catch (e) {}
+const readSave = () => {
+  let t = null;
+  try {
+    t = localStorage.getItem(KEY);
+  } catch {}
+  return Progress.read(
+    t,
+    LEVELS.length,
+    NEWS.map(x => x.id),
+  );
+};
+const save = readSave();
 const store = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
-  } catch (e) {}
+  } catch {}
 };
 const reached = () => {
   let n = 0;
@@ -33,21 +39,17 @@ const current = () => {
 const painted = () => Object.keys(save.stars).length;
 
 // Desafio do dia: a data local define o desenho e a fase, iguais para todos.
-const today = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const today = () => Progress.dayKey(new Date());
 let dayCache = null;
-function dayLevel() {
-  const k = today();
+function dayLevel(k) {
   if (dayCache && dayCache.k === k) return dayCache;
-  const d = new Date(),
+  const d = Progress.dayDate(k),
     n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5),
-    art = ARTS[(n * 7) % ARTS.length],
-    hard = HARD[d.getDay()];
+    // 37 não tem divisor comum com 70, então o desafio passa por todos os desenhos
+    art = ARTS[(n * 37) % ARTS.length],
+    ch = d.getDay();
   let L = null;
-  for (let i = 0; !L; i++) L = levelMaker(Rules, 1e4 + n + i * 99991).make(art, hard, 60, 40, 0.06);
-  return (dayCache = { k, L, art });
+  for (let i = 0; !L; i++) L = levelMaker(Rules, 1e4 + n + i * 99991).make(art, HARD[ch], 60, 40, 0.06);
+  return (dayCache = { k, L, art, ch });
 }
-const streak = () => {
-  const y = new Date();
-  y.setDate(y.getDate() - 1);
-  return save.day && [today(), today(y)].includes(save.day.k) ? save.day.s : 0;
-};
+const streak = () => (save.day && [today(), Progress.dayBefore(today())].includes(save.day.k) ? save.day.s : 0);

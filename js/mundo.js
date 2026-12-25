@@ -10,15 +10,13 @@ let gl,
   board,
   cells,
   flying,
-  bitsI,
   world,
   colsG,
   arrow,
   painter,
   gates = [],
   hcapy,
-  hfruit = [],
-  shadowsOn = true;
+  hfruit = [];
 const CW = 1.86,
   DZ = 1.78,
   Z0 = 2.55,
@@ -454,6 +452,8 @@ function ropes() {
   }
 }
 function clearWorld() {
+  // Os caminhos têm material próprio, criado a cada fase: sem isto a memória só cresce
+  colsG.children.forEach(o => o.material && o.material.dispose());
   world.clear();
   colsG.clear();
   arrow.visible = false;
@@ -546,17 +546,9 @@ function buildCols() {
     colsG.add(p);
     if (gate) {
       const g = new THREE.Group(),
-        post = mesh(merge([part(cyl(0.1, 0.13, 1.15, 8), '#7f4a27', [0, 0.55, 0]), part(sph(0.17), '#ffd23f', [0, 1.18, 0])])),
+        post = mesh(M3.post),
         arm = new THREE.Group();
-      arm.add(
-        mesh(
-          merge(
-            [0, 1, 2, 3, 4].map(k =>
-              part(cyl(0.1, 0.1, 0.33, 8), k % 2 ? '#ffffff' : '#e93d74', [0.16 + k * 0.33, 0, 0], [0, 0, Math.PI / 2]),
-            ),
-          ),
-        ),
-      );
+      arm.add(mesh(M3.bar));
       arm.position.y = 0.95;
       g.add(post, arm);
       g.position.set(colX(i) - 0.83, 0, Z0 - 0.95 + 1.75);
@@ -567,10 +559,15 @@ function buildCols() {
 }
 function badges() {
   if (!G || !G.scr) return;
-  $('more').innerHTML = G.L.cols
-    .map((c, i) => {
+  const x0 = $('play-ui').getBoundingClientRect().left;
+  $('more').replaceChildren(
+    ...G.L.cols.flatMap((c, i) => {
       const n = c.length - G.s.ptr[i] - ROWS.n;
-      return n > 0 ? `<span style="left:${G.scr[i] - $('play-ui').getBoundingClientRect().left}px">+${n}</span>` : '';
-    })
-    .join('');
+      if (n <= 0) return [];
+      const e = document.createElement('span');
+      e.textContent = '+' + n;
+      e.style.left = G.scr[i] - x0 + 'px';
+      return [e];
+    }),
+  );
 }

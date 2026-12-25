@@ -35,10 +35,17 @@ npm run fases  # gera de novo as fases 16 a 70
 | `js/fases.js`, `js/quadros.js` | as 70 fases e os 70 desenhos |
 | `js/capitulos.js` | cores, luz, clima e música de cada lugar, e os textos das novidades |
 | `js/modelos.js`, `js/mundo.js`, `js/camera.js`, `js/animacao.js` | parte 3D |
+| `js/estado.js`, `js/progresso.js` | progresso salvo, conferência dele e desafio do dia |
 | `js/partida.js`, `js/telas.js`, `js/extras.js` | andamento da fase, telas, opções e compartilhamento |
 | `sw.js` | cópia offline; ao criar um arquivo novo, inclua na lista |
 
-Ao mudar fases que já existem, aumente `VER` em `js/estado.js` para descartar partidas pela metade.
+Ao mudar fases que já existem, aumente `VER` em `js/progresso.js` (ou `DAYVER`, para o desafio do dia) para descartar partidas pela metade.
+
+## Segurança
+
+- A página só roda arquivos do próprio repositório: a política de segurança (CSP) em `index.html` bloqueia scripts embutidos, outros sites e envio de dados. Por isso, não use `onclick=`, `style=` nem `<script>` dentro do HTML.
+- O progresso salvo é conferido campo a campo em `js/progresso.js` antes de ser usado, porque o navegador divide esse espaço com os outros sites do mesmo endereço.
+- O jogo não abre dentro da página de outro site.
 
 ## Créditos
 

@@ -5,7 +5,7 @@
   "description": "Quebra-cabeça 3D de levar frutas para a canoa certa e pintar desenhos",
   "scripts": {
     "test": "node --test testes/*.test.js",
-    "start": "python3 -m http.server 8000",
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1",
     "fases": "node ferramentas/gerar-fases.js"
   }
 }

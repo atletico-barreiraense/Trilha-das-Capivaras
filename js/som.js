@@ -14,7 +14,7 @@ function audio() {
     } catch (e) {
       return;
     }
-  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  if (ac.state !== 'running') ac.resume().catch(() => {});
 }
 function tone(f, d, v = 0.2, type = 'sine', to = f, at = 0) {
   if (!ac || save.mute || ac.state !== 'running') return;

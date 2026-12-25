@@ -534,7 +534,7 @@ let pv = performance.now();
 function frame(n) {
   requestAnimationFrame(frame);
   const raw = (n - pv) / 1000,
-    dt = Math.min(0.04, raw);
+    dt = clamp(raw, 0, 0.04);
   pv = n;
   T += dt;
   if (raw < 0.25 && ['home', 'play'].includes(mode)) pace(raw);

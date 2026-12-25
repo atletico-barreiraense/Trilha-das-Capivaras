@@ -3,17 +3,20 @@ let mode = 'home',
   T = 0,
   W = 0,
   H = 0,
-  D = 1,
-  lay = {},
   V = null,
   G = null;
-function begin(n, moves = [], used = { u: 0, h: 0 }) {
-  const day = n === 'd' ? dayLevel() : null,
+// k: a data do desafio; desfazer e recomeçar ficam no mesmo dia mesmo depois da meia-noite
+function begin(n, moves = [], used = { u: 0, h: 0 }, k = today()) {
+  const day = n === 'd' ? dayLevel(k) : null,
     L = day ? day.L : LEVELS[n],
     s = Rules.init(L);
-  for (const c of moves) Rules.play(s, c);
+  for (const c of moves) {
+    if (!Rules.moves(s).includes(c)) throw new Error('jogada inválida no progresso salvo');
+    Rules.play(s, c);
+  }
+  if (Rules.won(s)) throw new Error('fase já vencida');
   G = {
-    ch: day ? new Date().getDay() : chapterOf(n),
+    ch: day ? day.ch : chapterOf(n),
     n,
     k: day && day.k,
     L,
@@ -21,7 +24,7 @@ function begin(n, moves = [], used = { u: 0, h: 0 }) {
     moves,
     used,
     art: day ? day.art : ARTS[n],
-    end: 0,
+    end: Rules.moves(s).length ? 0 : 'lose',
     tip: -1,
     sent: {},
     groups: {},
@@ -78,11 +81,11 @@ function begin(n, moves = [], used = { u: 0, h: 0 }) {
 }
 const share = (c, k) => Math.floor((k * G.cells[c].length) / G.groups[c]);
 const keep = () => {
-  save.cur = G && G.moves.length && !G.end ? { n: G.n, v: VER, k: G.k, m: G.moves, u: G.used } : null;
+  save.cur = G.moves.length && G.end !== 'win' ? { n: G.n, v: G.k ? Progress.DAYVER : Progress.VER, k: G.k, m: G.moves, u: G.used } : null;
   store();
 };
 function tap(c) {
-  if (mode !== 'play' || G.end) return;
+  if (mode !== 'play' || G.end || !G.L.cols[c]) return;
   const s = G.s,
     t = Rules.front(s, c);
   if (!t) return;
@@ -128,14 +131,31 @@ function tap(c) {
       v.go = { slot: e.slot, b: e.b };
     }
   }
-  if (Rules.won(s)) G.end = 'win';
-  else if (!Rules.moves(s).length) G.end = 'lose';
+  if (Rules.won(s)) {
+    G.end = 'win';
+    award();
+  } else if (!Rules.moves(s).length) {
+    G.end = 'lose';
+    if (!G.k) save.fails[G.n] = Math.min(9999, (save.fails[G.n] || 0) + 1);
+  }
   ui();
-  if (G.end !== 'lose') keep();
+  keep();
 }
+// A vitória é guardada na hora, antes da animação: fechar o jogo no meio dela não perde nada
+function award() {
+  const used = G.used.u + G.used.h;
+  G.st = used === 0 ? 3 : used < 3 ? 2 : 1;
+  if (G.k) {
+    save.day = Progress.winDay(save.day, G.k);
+    return;
+  }
+  save.stars[G.n] = Math.max(save.stars[G.n] || 0, G.st);
+  delete save.skip[G.n];
+}
+const again = () => begin(G.n, [], undefined, G.k || undefined);
 function undo() {
-  if (!G.moves.length || G.used.u >= UNDOS) return;
-  begin(G.n, G.moves.slice(0, -1), { u: G.used.u + 1, h: G.used.h });
+  if (G.end === 'win' || !G.moves.length || G.used.u >= UNDOS) return;
+  begin(G.n, G.moves.slice(0, -1), { u: G.used.u + 1, h: G.used.h }, G.k || undefined);
   sfx('tap');
 }
 function hint() {
@@ -162,23 +182,21 @@ function ui() {
   $('hint').disabled = !h || !!G.end;
   const q = [...G.L.seq.slice(s.next, s.next + 4)];
   $('next3').hidden = !q.length;
-  $('next3').innerHTML = q
-    .map((c, i) => (G.L.fog && i ? '<b aria-label="escondida">?</b>' : `<img src="${ICON[c]}" alt="${NAME[c]}">`))
-    .join('');
+  $('next3').replaceChildren(
+    ...q.map((c, i) => {
+      const hid = G.L.fog && i,
+        e = document.createElement(hid ? 'b' : 'img');
+      if (hid) e.textContent = '?';
+      else Object.assign(e, { src: ICON[c], alt: NAME[c] });
+      return e;
+    }),
+  );
   badges();
 }
 function finish() {
   if (G.end === 'win') {
-    const used = G.used.u + G.used.h,
-      st = used === 0 ? 3 : used < 3 ? 2 : 1,
+    const st = G.st,
       last = G.n === LEVELS.length - 1;
-    if (G.k) {
-      if (!save.day || save.day.k !== G.k) save.day = { k: G.k, s: streak() + 1 };
-    } else save.stars[G.n] = Math.max(save.stars[G.n] || 0, st);
-    if (!G.k) delete save.skip[G.n];
-    save.cur = null;
-    store();
-    G.st = st;
     card(st);
     $('wt').textContent = G.art.name + '!';
     $('ws').innerHTML = [1, 2, 3].map(i => STAR(i <= st, 52)).join('');
@@ -201,9 +219,7 @@ function finish() {
     const r = G.L.seq.length - G.s.done,
       u = UNDOS - G.used.u;
     $('lp').textContent = `${r === 1 ? 'Faltava só 1 canoa' : `Faltavam ${r} canoas`} para terminar o desenho.`;
-    if (!G.k) save.fails[G.n] = (save.fails[G.n] || 0) + 1;
-    store();
-    $('lskip').hidden = !!G.k || save.fails[G.n] < 3 || !!save.stars[G.n] || G.n === LEVELS.length - 1;
+    $('lskip').hidden = !!G.k || !(save.fails[G.n] >= 3) || !!save.stars[G.n] || G.n === LEVELS.length - 1;
     $('lundo').hidden = !u;
     $('lundo').textContent = `Desfazer (${u})`;
     show('lose');

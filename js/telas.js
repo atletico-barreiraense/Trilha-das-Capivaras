@@ -3,9 +3,10 @@ function show(m) {
   mode = m;
   for (const i of ['home', 'win', 'lose', 'book', 'opt', 'help']) $(i).hidden = i !== m;
   $('play-ui').hidden = !['play', 'lose'].includes(m);
+  $('play-ui').inert = m !== 'play'; // atrás de outra tela, nada recebe foco
   $('toast').classList.remove('on');
   if (m === 'home') {
-    if (save.cur && (save.cur.v !== VER || (save.cur.n === 'd' ? save.cur.k !== today() : !LEVELS[save.cur.n]))) save.cur = null;
+    if (save.cur && save.cur.n === 'd' && save.cur.k !== today()) save.cur = null;
     const n = save.cur ? save.cur.n : current();
     $('play').textContent = n === 'd' ? 'Continuar desafio' : save.cur ? `Continuar fase ${n + 1}` : `Jogar fase ${n + 1}`;
     const k = streak();
@@ -64,8 +65,12 @@ function book(f) {
     if (i % 10 === 0) {
       const h = document.createElement('h3'),
         got = [...Array(10)].reduce((s, _, k) => s + (save.stars[i + k] || 0), 0);
-      h.innerHTML = `<span></span><small>${got}/30 ${STAR(1, 16)}</small>`;
-      h.firstChild.textContent = CHAPTERS[chapterOf(i)].name;
+      const name = document.createElement('span'),
+        sum = document.createElement('small');
+      name.textContent = CHAPTERS[chapterOf(i)].name;
+      sum.innerHTML = STAR(1, 16);
+      sum.prepend(`${got}/30 `);
+      h.append(name, sum);
       $('grid').append(h);
     }
     const b = document.createElement('button'),
@@ -96,9 +101,8 @@ function book(f) {
 const resume = () => {
   const c = save.cur;
   try {
-    begin(c.n, c.m, c.u);
-    if (!Rules.moves(G.s).length) begin(c.n);
-  } catch (e) {
+    begin(c.n, c.m, c.u, c.k || undefined);
+  } catch {
     save.cur = null;
     begin(current());
   }
@@ -111,7 +115,7 @@ $('play').onclick = () => {
 $('daily').onclick = () => {
   audio();
   sfx('tap');
-  save.cur && save.cur.n === 'd' && save.cur.v === VER && save.cur.k === today() ? resume() : begin('d');
+  save.cur && save.cur.n === 'd' && save.cur.k === today() ? resume() : begin('d');
 };
 $('album').onclick = () => {
   audio();
@@ -134,7 +138,7 @@ $('undo').onclick = $('lundo').onclick = undo;
 $('hint').onclick = hint;
 $('lre').onclick = $('wre').onclick = () => {
   sfx('tap');
-  begin(G.n);
+  again();
 };
 // No meio da fase, recomeçar pede um segundo toque
 let sure = 0;
@@ -145,7 +149,7 @@ $('redo').onclick = () => {
     return toast('Toque de novo para recomeçar a fase.', 2500);
   }
   sure = 0;
-  begin(G.n);
+  again();
 };
 $('lskip').onclick = () => {
   sfx('tap');
@@ -159,7 +163,9 @@ $('next').onclick = () => {
   else if (G.n + 1 < LEVELS.length) begin(G.n + 1);
   else book('home');
 };
+cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
+  if (e.button) return;
   audio();
   if (mode !== 'play') return;
   if (G.party) {
@@ -190,4 +196,11 @@ addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => {
   if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {});
+  if (!document.hidden && mode === 'home') show('home'); // o dia pode ter virado
+});
+// Jogo aberto em duas abas: uma aproveita o progresso da outra em vez de apagar
+addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  Progress.merge(save, readSave());
+  if (mode === 'home') show('home');
 });

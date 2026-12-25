@@ -150,13 +150,17 @@ function news(list) {
   const x = list[0];
   $('ncard').innerHTML = newsCard({ ...x, from: 0 });
   $('news').hidden = false;
+  $('play-ui').inert = true;
   $('nok').focus({ preventScroll: true });
   $('nok').onclick = () => {
     save.seen[x.id] = 1;
     store();
     sfx('tap');
     if (list.length > 1) news(list.slice(1));
-    else $('news').hidden = true;
+    else {
+      $('news').hidden = true;
+      $('play-ui').inert = false;
+    }
   };
 }
 
@@ -207,7 +211,7 @@ $('wipe').onclick = () => {
     $('wipe').textContent = 'Toque de novo para apagar tudo';
     return;
   }
-  Object.assign(save, { stars: {}, skip: {}, fails: {}, seen: {}, cur: null, day: null });
+  Object.assign(save, { stars: {}, skip: {}, fails: {}, seen: {}, cur: null, day: null, wiped: save.wiped + 1 });
   store();
   show('home');
   toast('Progresso apagado.');

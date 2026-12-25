@@ -102,3 +102,13 @@ test('a página e o cache offline usam arquivos que existem', () => {
   for (const f of [...used, ...kept]) assert.ok(fs.existsSync(path.join(root, f)), 'falta ' + f);
   for (const f of used.filter(f => /\.(js|css|woff2)$/.test(f))) assert.ok(kept.includes(f), f + ' fora do cache offline');
 });
+
+test('a página só roda código próprio', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'),
+    csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /script-src 'self';/);
+  assert.ok(!/unsafe|\*/.test(csp));
+  assert.ok(!/<script(?![^>]*\bsrc=)|\son\w+=|\sstyle=/.test(html), 'há código ou estilo embutido na página');
+  assert.ok(!/<script[^>]+src="https?:/.test(html), 'há script de outro site');
+});
